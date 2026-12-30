@@ -10,7 +10,7 @@
 
 <div class="wrap"><h1>বই যাচাই (অ্যাডমিন)</h1>
 <p class="note" id="msg">লোড হচ্ছে…</p>
-<div id="list" class="grid"></div></div>
+<div id="list" class="grid"></div><h2 style="margin-top:36px">পেমেন্ট যাচাই (অর্ডার)</h2><p class="note" id="omsg"></p><div id="orders" class="grid"></div></div>
 
 <footer><b>LekhaPora — লেখাপড়া</b><br>লিখুন, পড়ুন, এগিয়ে যান। (Write. Read. Grow.)<br>SBD অ্যাপের সঙ্গে যুক্ত ই-বুক প্ল্যাটফর্ম</footer>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -46,6 +46,25 @@ async function setStatus(id,status){
  if(error){alert(bnError(error));return;}
  load();
 }
-load();
+async function loadOrders(){
+ const {data:{session}}=await sb.auth.getSession();
+ if(!session||session.user.email!==ADMIN_EMAIL)return;
+ const {data,error}=await sb.from('lekhapora_orders').select('*,lekhapora_books(title)').order('created_at',{ascending:false});
+ if(error){document.getElementById('omsg').textContent=bnError(error);return;}
+ if(!data.length){document.getElementById('omsg').textContent='এখনো কোনো অর্ডার আসেনি।';return;}
+ document.getElementById('omsg').textContent='মোট '+data.length+'টি অর্ডার। বিকাশ/নগদে টাকা এসেছে কিনা মিলিয়ে অনুমোদন দিন।';
+ document.getElementById('orders').innerHTML=data.map(o=>'<div class="card"><h3>'+esc(o.lekhapora_books?o.lekhapora_books.title:'বই')+'</h3>'
+  +'<p>ক্রেতা: '+esc(o.buyer_email)+'<br>দাম: '+o.amount+' টাকা · লেখক ৮০%: '+o.author_amount+' · প্ল্যাটফর্ম ২০%: '+o.platform_amount
+  +'<br>মাধ্যম: '+(o.method==='bkash'?'বিকাশ':o.method==='nagad'?'নগদ':'ফ্রি')+'<br>পাঠানো নম্বর: '+esc(o.sender_number||'—')+'<br>TxnID: <b>'+esc(o.txn_id||'—')+'</b>'
+  +'<br>অবস্থা: <b>'+(ORDER_STATUS_BN[o.status]||o.status)+'</b></p>'
+  +(o.status==='pending'?'<p><button class="btn green" onclick="setOrder(\''+o.id+'\',\'paid\')">টাকা পেয়েছি — অনুমোদন</button> <button class="btn" style="background:#b3261e;color:#fff!important" onclick="setOrder(\''+o.id+'\',\'rejected\')">গ্রহণ করবেন না</button></p>':'')
+  +'</div>').join('');
+}
+async function setOrder(id,status){
+ const {error}=await sb.from('lekhapora_orders').update({status,updated_at:new Date().toISOString()}).eq('id',id);
+ if(error){alert(bnError(error));return;}
+ loadOrders();
+}
+load(); loadOrders();
 </script>
 </body></html>

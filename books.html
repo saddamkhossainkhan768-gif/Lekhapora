@@ -33,7 +33,7 @@ document.querySelectorAll('#list .card').forEach(function(c){c.style.display=c.i
    +'<h3>'+esc(bk.title)+'</h3><p>লেখক: '+esc(bk.author_name)+'</p><p>'+esc(bk.description)+'</p>'
    +'<p><span class="tag">'+esc(bk.category)+'</span></p>'
    +'<p class="price">'+(bk.price_taka>0?bk.price_taka+' টাকা':'ফ্রি')+'</p>'
-   +'<p class="note">কেনার ব্যবস্থা শীঘ্রই চালু হচ্ছে (ধাপ ৫)।</p>';
+   +'<p><a class="btn green" href="checkout.html?book='+bk.id+'">'+(bk.price_taka>0?'কিনুন':'ফ্রি নিন')+'</a></p>';
   list.appendChild(d);
  });
 })();

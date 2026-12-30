@@ -17,6 +17,8 @@
 <p class="note" id="msg"></p>
 <p><a class="btn" href="books.html">বই দেখুন</a> <a class="btn ghost" href="upload.html">বই দিন</a></p>
 <h2>আমার বই</h2><div id="mybooks"><p>লোড হচ্ছে…</p></div>
+<h2>আমার কেনা বই</h2><div id="mypurchases"><p>লোড হচ্ছে…</p></div>
+<h2>লেখক হিসেবে আয় (৮০%)</h2><div id="earnings"><p>লোড হচ্ছে…</p></div>
 <p id="adminlink"></p>
 <p><button class="btn" id="logout" style="background:#b3261e;color:#fff!important;width:100%">লগআউট করুন</button></p>
 </div></div>
@@ -69,4 +71,24 @@ async function delBook(id){
  location.reload();
 }
 </script>
-</body></html>
+<script>
+(async()=>{
+ const {data:{session}}=await sb.auth.getSession(); if(!session)return;
+ const uid=session.user.id;
+ const {data:orders}=await sb.from('lekhapora_orders').select('*,lekhapora_books(title,file_path)').eq('buyer_id',uid).order('created_at',{ascending:false});
+ const el=document.getElementById('mypurchases');
+ if(!orders||!orders.length) el.innerHTML='<p>এখনো কোনো বই কেনেননি। <a href="books.html">বই দেখুন</a></p>';
+ else el.innerHTML=orders.map(o=>'<p><b>'+esc(o.lekhapora_books?o.lekhapora_books.title:'বই')+'</b> — '+o.amount+' টাকা · '+(ORDER_STATUS_BN[o.status]||o.status)
+  +(o.status==='paid'&&o.lekhapora_books&&o.lekhapora_books.file_path?' <button class="btn green" onclick="dlBook(\''+o.lekhapora_books.file_path+'\')">PDF ডাউনলোড</button>':'')+'</p>').join('');
+ const {data:sales}=await sb.from('lekhapora_orders').select('*').eq('author_id',uid).order('created_at',{ascending:false});
+ const paid=(sales||[]).filter(o=>o.status==='paid'),pend=(sales||[]).filter(o=>o.status==='pending');
+ const sum=a=>a.reduce((s,o)=>s+o.author_amount,0);
+ document.getElementById('earnings').innerHTML='<p>মোট বিক্রি (পরিশোধিত): <b>'+paid.length+'টি</b> · আপনার আয়: <b>'+sum(paid)+' টাকা</b><br>যাচাই চলছে: '+pend.length+'টি ('+sum(pend)+' টাকা)</p>'
+  +((sales||[]).length?sales.map(o=>'<p>'+o.amount+' টাকা · আপনি পাবেন '+o.author_amount+' টাকা · '+(ORDER_STATUS_BN[o.status]||o.status)+'</p>').join(''):'<p>এখনো বিক্রি হয়নি।</p>');
+})();
+async function dlBook(path){
+ const {data,error}=await sb.storage.from('lekhapora-books').createSignedUrl(path,3600,{download:true});
+ if(error){alert(bnError(error));return;}
+ window.open(data.signedUrl,'_blank');
+}
+</script></body></html>

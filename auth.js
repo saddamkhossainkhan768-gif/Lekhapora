@@ -38,3 +38,5 @@ const ADMIN_EMAIL = 'saddamkhossainkhan768@gmail.com';
 const STATUS_BN = { pending: 'যাচাই চলছে', approved: 'প্রকাশিত', rejected: 'গ্রহণ করা হয়নি' };
 function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function coverUrl(path){return path?sb.storage.from('lekhapora-covers').getPublicUrl(path).data.publicUrl:''}
+
+const ORDER_STATUS_BN={pending:'যাচাই চলছে',paid:'পরিশোধিত — বই পাবেন',rejected:'গ্রহণ করা হয়নি'};
