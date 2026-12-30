@@ -16,6 +16,8 @@
 <p><button class="btn green" id="save" style="width:100%">তথ্য সংরক্ষণ করুন</button></p></div>
 <p class="note" id="msg"></p>
 <p><a class="btn" href="books.html">বই দেখুন</a> <a class="btn ghost" href="upload.html">বই দিন</a></p>
+<h2>আমার বই</h2><div id="mybooks"><p>লোড হচ্ছে…</p></div>
+<p id="adminlink"></p>
 <p><button class="btn" id="logout" style="background:#b3261e;color:#fff!important;width:100%">লগআউট করুন</button></p>
 </div></div>
 <footer><b>LekhaPora — লেখাপড়া</b><br>লিখুন, পড়ুন, এগিয়ে যান। (Write. Read. Grow.)<br>SBD অ্যাপের সঙ্গে যুক্ত ই-বুক প্ল্যাটফর্ম</footer>
@@ -48,4 +50,23 @@ document.getElementById('save').addEventListener('click', async ()=>{
 document.getElementById('logout').addEventListener('click', async ()=>{
  await sb.auth.signOut(); location.href='index.html';
 });
-</script></body></html>
+</script><script>
+(async()=>{
+ const {data:{session}}=await sb.auth.getSession(); if(!session) return;
+ if(session.user.email===ADMIN_EMAIL)
+   document.getElementById('adminlink').innerHTML='<a class="btn" href="admin.html">বই যাচাই করুন (অ্যাডমিন)</a>';
+ const {data,error}=await sb.from('lekhapora_books').select('*').eq('author_id',session.user.id).order('created_at',{ascending:false});
+ const el=document.getElementById('mybooks');
+ if(error){el.textContent=bnError(error);return;}
+ if(!data.length){el.innerHTML='<p>এখনো কোনো বই দেননি। <a href="upload.html">বই জমা দিন</a></p>';return;}
+ el.innerHTML=data.map(bk=>'<p><b>'+esc(bk.title)+'</b> — '+(STATUS_BN[bk.status]||bk.status)
+   +(bk.status==='pending'?' <button class="btn ghost" onclick="delBook(\''+bk.id+'\')">মুছে ফেলুন</button>':'')+'</p>').join('');
+})();
+async function delBook(id){
+ if(!confirm('বইটি মুছে ফেলবেন?')) return;
+ const {error}=await sb.from('lekhapora_books').delete().eq('id',id);
+ if(error){alert(bnError(error));return;}
+ location.reload();
+}
+</script>
+</body></html>

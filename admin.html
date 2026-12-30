@@ -1,0 +1,51 @@
+<!DOCTYPE html><html lang="bn"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>বই যাচাই — LekhaPora লেখাপড়া</title>
+<meta name="description" content="LekhaPora লেখাপড়া — লিখুন, পড়ুন, এগিয়ে যান। যে কেউ লেখক হয়ে বই দিতে পারবে, পাঠক বই কিনে পড়তে পারবে।">
+<link rel="icon" href="assets/logo.svg">
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css"></head><body>
+<header><div class="nav"><a class="brand" href="index.html"><img src="assets/logo.svg" alt="LekhaPora লোগো">LekhaPora <span>লেখাপড়া</span></a>
+<nav><a href="index.html">হোম</a><a href="books.html">বই</a><a href="author.html">লেখক</a><a href="pricing.html">দাম ও কমিশন</a><a href="upload.html">বই দিন</a><a href="login.html">লগইন</a><a class="btn" href="signup.html">অ্যাকাউন্ট খুলুন</a></nav></div></header>
+
+<div class="wrap"><h1>বই যাচাই (অ্যাডমিন)</h1>
+<p class="note" id="msg">লোড হচ্ছে…</p>
+<div id="list" class="grid"></div></div>
+
+<footer><b>LekhaPora — লেখাপড়া</b><br>লিখুন, পড়ুন, এগিয়ে যান। (Write. Read. Grow.)<br>SBD অ্যাপের সঙ্গে যুক্ত ই-বুক প্ল্যাটফর্ম</footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="auth.js"></script>
+<script>
+async function load(){
+ const {data:{session}}=await sb.auth.getSession();
+ if(!session){document.getElementById('msg').innerHTML='আগে <a href="login.html">লগইন করুন</a>।';return;}
+ if(session.user.email!==ADMIN_EMAIL){document.getElementById('msg').textContent='এই পেজ শুধু LekhaPora মালিকের জন্য।';return;}
+ const {data,error}=await sb.from('lekhapora_books').select('*').order('created_at',{ascending:false});
+ if(error){setMsg('msg',bnError(error));return;}
+ if(!data.length){document.getElementById('msg').textContent='এখনো কোনো বই জমা পড়েনি।';return;}
+ document.getElementById('msg').textContent='মোট '+data.length+'টি বই। যাচাই চলছে এমন বই আগে দেখুন।';
+ document.getElementById('list').innerHTML=data.map(b=>`
+  <div class="card">
+   ${b.cover_path?'<img src="'+coverUrl(b.cover_path)+'" alt="প্রচ্ছদ" style="width:100%;height:190px;object-fit:cover;border-radius:12px">':'<div class="cover"><span>ই-বুক</span><b>'+esc(b.title)+'</b></div>'}
+   <h3>${esc(b.title)}</h3>
+   <p>লেখক: ${esc(b.author_name)||'—'}<br>বিষয়: ${esc(b.category)} · দাম: ${b.price_taka} টাকা<br>অবস্থা: <b>${STATUS_BN[b.status]||b.status}</b></p>
+   <p>${esc(b.description)}</p>
+   <p><button class="btn ghost" onclick="readBook('${b.file_path||''}')">PDF পড়ে দেখুন</button></p>
+   <p><button class="btn green" onclick="setStatus('${b.id}','approved')">অনুমোদন করুন</button>
+   <button class="btn" style="background:#b3261e;color:#fff!important" onclick="setStatus('${b.id}','rejected')">গ্রহণ করবেন না</button></p>
+  </div>`).join('');
+}
+async function readBook(path){
+ if(!path){alert('এই বইয়ের PDF নেই।');return;}
+ const {data,error}=await sb.storage.from('lekhapora-books').createSignedUrl(path,3600);
+ if(error){alert(bnError(error));return;}
+ window.open(data.signedUrl,'_blank');
+}
+async function setStatus(id,status){
+ const {error}=await sb.from('lekhapora_books').update({status,updated_at:new Date().toISOString()}).eq('id',id);
+ if(error){alert(bnError(error));return;}
+ load();
+}
+load();
+</script>
+</body></html>
