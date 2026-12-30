@@ -1,0 +1,21 @@
+<!DOCTYPE html><html lang="bn"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>অ্যাকাউন্ট খুলুন — LekhaPora লেখাপড়া</title>
+<meta name="description" content="LekhaPora লেখাপড়া — লিখুন, পড়ুন, এগিয়ে যান। যে কেউ লেখক হয়ে বই দিতে পারবে, পাঠক বই কিনে পড়তে পারবে।">
+<link rel="icon" href="assets/logo.svg">
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css"></head><body>
+<header><div class="nav"><a class="brand" href="index.html"><img src="assets/logo.svg" alt="LekhaPora লোগো">LekhaPora <span>লেখাপড়া</span></a>
+<nav><a href="index.html">হোম</a><a href="books.html">বই</a><a href="author.html">লেখক</a><a href="pricing.html">দাম ও কমিশন</a><a href="upload.html">বই দিন</a><a href="login.html">লগইন</a><a class="btn" href="signup.html">অ্যাকাউন্ট খুলুন</a></nav></div></header>
+
+<div class="wrap"><form class="card" onsubmit="return soon(event)"><h1>অ্যাকাউন্ট খুলুন</h1>
+<label>আপনার নাম</label><input required type="text">
+<label>আপনি কে?</label><select><option>পাঠক — বই কিনে পড়ব</option><option>লেখক — বই প্রকাশ করব</option><option>দুজনই</option></select>
+<label>ইমেইল বা মোবাইল নম্বর</label><input required type="text">
+<label>পাসওয়ার্ড</label><input required type="password">
+<p><button class="btn green" type="submit" style="width:100%">অ্যাকাউন্ট তৈরি করুন</button></p>
+<p>আগে থেকে অ্যাকাউন্ট আছে? <a href="login.html">লগইন করুন</a></p>
+<p class="note" id="msg">লেখক ও পাঠক অ্যাকাউন্ট ধাপ ৩-এ চালু হবে। এখন এই পেজটি নমুনা — কোনো তথ্য পাঠানো হচ্ছে না।</p></form></div>
+<script>function soon(e){e.preventDefault();document.getElementById('msg').textContent='অ্যাকাউন্ট ব্যবস্থা শীঘ্রই চালু হচ্ছে (ধাপ ৩)।';return false}</script>
+<footer><b>LekhaPora — লেখাপড়া</b><br>লিখুন, পড়ুন, এগিয়ে যান। (Write. Read. Grow.)<br>SBD অ্যাপের সঙ্গে যুক্ত ই-বুক প্ল্যাটফর্ম</footer>
+</body></html>

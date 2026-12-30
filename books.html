@@ -1,0 +1,22 @@
+<!DOCTYPE html><html lang="bn"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>বইয়ের তালিকা — LekhaPora লেখাপড়া</title>
+<meta name="description" content="LekhaPora লেখাপড়া — লিখুন, পড়ুন, এগিয়ে যান। যে কেউ লেখক হয়ে বই দিতে পারবে, পাঠক বই কিনে পড়তে পারবে।">
+<link rel="icon" href="assets/logo.svg">
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css"></head><body>
+<header><div class="nav"><a class="brand" href="index.html"><img src="assets/logo.svg" alt="LekhaPora লোগো">LekhaPora <span>লেখাপড়া</span></a>
+<nav><a href="index.html">হোম</a><a href="books.html">বই</a><a href="author.html">লেখক</a><a href="pricing.html">দাম ও কমিশন</a><a href="upload.html">বই দিন</a><a href="login.html">লগইন</a><a class="btn" href="signup.html">অ্যাকাউন্ট খুলুন</a></nav></div></header>
+
+<div class="wrap"><h1>বইয়ের তালিকা</h1>
+<div class="search"><input id="q" type="search" placeholder="বই বা লেখকের নাম খুঁজুন…" oninput="filterBooks()"></div>
+<div class="grid" id="list"><div class="card"><div class="cover"><span>ই-বুক</span><b>ছোট দোকান ও অনলাইন ব্যবসা গাইড</b><span>সাদ্দাম হোসেন</span></div>
+<h3>ছোট দোকান ও অনলাইন ব্যবসা গাইড</h3><p>লেখক: <a href="author.html">সাদ্দাম হোসেন</a></p>
+<p>পণ্য বাছাই, দাম ও লাভের হিসাব, ফেসবুক/Zatiq-এ বিক্রি, ক্যাশ অন ডেলিভারি আর ক্রেতার বিশ্বাস — সহজ বাংলায়।</p>
+<p><span class="tag">ব্যবসা</span><span class="tag">১৫ পৃষ্ঠা</span></p>
+<p class="price">ফ্রি নমুনা পড়ুন</p><a class="btn green" href="book.html">বইটি দেখুন</a></div></div>
+<p class="note" style="margin-top:24px">আরও বই আসছে। আপনি লেখক হলে <a href="upload.html">আপনার বই জমা দিন</a>।</p></div>
+<script>function filterBooks(){var q=document.getElementById('q').value.toLowerCase();
+document.querySelectorAll('#list .card').forEach(function(c){c.style.display=c.innerText.toLowerCase().includes(q)?'':'none'})}</script>
+<footer><b>LekhaPora — লেখাপড়া</b><br>লিখুন, পড়ুন, এগিয়ে যান। (Write. Read. Grow.)<br>SBD অ্যাপের সঙ্গে যুক্ত ই-বুক প্ল্যাটফর্ম</footer>
+</body></html>
