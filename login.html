@@ -8,12 +8,30 @@
 <header><div class="nav"><a class="brand" href="index.html"><img src="assets/logo.svg" alt="LekhaPora লোগো">LekhaPora <span>লেখাপড়া</span></a>
 <nav><a href="index.html">হোম</a><a href="books.html">বই</a><a href="author.html">লেখক</a><a href="pricing.html">দাম ও কমিশন</a><a href="upload.html">বই দিন</a><a href="login.html">লগইন</a><a class="btn" href="signup.html">অ্যাকাউন্ট খুলুন</a></nav></div></header>
 
-<div class="wrap"><form class="card" onsubmit="return soon(event)"><h1>লগইন</h1>
-<label>ইমেইল বা মোবাইল নম্বর</label><input required type="text" autocomplete="username">
-<label>পাসওয়ার্ড</label><input required type="password" autocomplete="current-password">
-<p><button class="btn green" type="submit" style="width:100%">লগইন করুন</button></p>
+<div class="wrap"><form class="card" id="f"><h1>লগইন</h1>
+<label>ইমেইল</label><input id="email" required type="email" autocomplete="email">
+<label>পাসওয়ার্ড</label><input id="pass" required type="password" autocomplete="current-password">
+<p><button class="btn green" id="btn" type="submit" style="width:100%">লগইন করুন</button></p>
+<p><a href="#" id="forgot">পাসওয়ার্ড ভুলে গেছেন?</a></p>
 <p>অ্যাকাউন্ট নেই? <a href="signup.html">অ্যাকাউন্ট খুলুন</a></p>
-<p class="note" id="msg">লেখক ও পাঠক অ্যাকাউন্ট ধাপ ৩-এ চালু হবে। এখন এই পেজটি নমুনা।</p></form></div>
-<script>function soon(e){e.preventDefault();document.getElementById('msg').textContent='অ্যাকাউন্ট ব্যবস্থা শীঘ্রই চালু হচ্ছে (ধাপ ৩)।';return false}</script>
+<p class="note" id="msg">SBD অ্যাপের অ্যাকাউন্ট থাকলে সেই ইমেইল-পাসওয়ার্ড দিয়েও লগইন করা যাবে।</p></form></div>
 <footer><b>LekhaPora — লেখাপড়া</b><br>লিখুন, পড়ুন, এগিয়ে যান। (Write. Read. Grow.)<br>SBD অ্যাপের সঙ্গে যুক্ত ই-বুক প্ল্যাটফর্ম</footer>
-</body></html>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="auth.js"></script>
+<script>
+sb.auth.getSession().then(({data})=>{ if(data.session) location.href='dashboard.html'; });
+document.getElementById('f').addEventListener('submit', async e=>{
+ e.preventDefault(); const btn=document.getElementById('btn'); btn.disabled=true; btn.textContent='লগইন হচ্ছে…';
+ const {error}=await sb.auth.signInWithPassword({email:document.getElementById('email').value.trim(),
+   password:document.getElementById('pass').value});
+ btn.disabled=false; btn.textContent='লগইন করুন';
+ if(error){setMsg('msg',bnError(error));return;}
+ setMsg('msg','লগইন হয়েছে! ড্যাশবোর্ডে যাচ্ছেন…',true); setTimeout(()=>location.href='dashboard.html',600);
+});
+document.getElementById('forgot').addEventListener('click', async e=>{
+ e.preventDefault(); const email=document.getElementById('email').value.trim();
+ if(!email){setMsg('msg','আগে উপরে আপনার ইমেইল লিখুন, তারপর এই লিংকে চাপ দিন।');return;}
+ const {error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:new URL('login.html',location.href).href});
+ setMsg('msg', error?bnError(error):'পাসওয়ার্ড বদলানোর লিংক ইমেইলে পাঠানো হয়েছে।', !error);
+});
+</script></body></html>

@@ -1,0 +1,51 @@
+<!DOCTYPE html><html lang="bn"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>আমার অ্যাকাউন্ট — LekhaPora লেখাপড়া</title>
+<meta name="description" content="LekhaPora লেখাপড়া — লিখুন, পড়ুন, এগিয়ে যান। যে কেউ লেখক হয়ে বই দিতে পারবে, পাঠক বই কিনে পড়তে পারবে।">
+<link rel="icon" href="assets/logo.svg">
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css"></head><body>
+<header><div class="nav"><a class="brand" href="index.html"><img src="assets/logo.svg" alt="LekhaPora লোগো">LekhaPora <span>লেখাপড়া</span></a>
+<nav><a href="index.html">হোম</a><a href="books.html">বই</a><a href="author.html">লেখক</a><a href="pricing.html">দাম ও কমিশন</a><a href="upload.html">বই দিন</a><a href="login.html">লগইন</a><a class="btn" href="signup.html">অ্যাকাউন্ট খুলুন</a></nav></div></header>
+
+<div class="wrap"><div class="card" style="max-width:560px;margin:auto"><h1>আমার অ্যাকাউন্ট</h1>
+<p id="who">লোড হচ্ছে…</p>
+<div id="edit" style="display:none">
+<label>আপনার নাম</label><input id="name" type="text">
+<label>আপনি কে?</label><select id="role"><option value="reader">পাঠক — বই কিনে পড়ব</option><option value="author">লেখক — বই প্রকাশ করব</option><option value="both">দুজনই — লিখব ও পড়ব</option></select>
+<p><button class="btn green" id="save" style="width:100%">তথ্য সংরক্ষণ করুন</button></p></div>
+<p class="note" id="msg"></p>
+<p><a class="btn" href="books.html">বই দেখুন</a> <a class="btn ghost" href="upload.html">বই দিন</a></p>
+<p><button class="btn" id="logout" style="background:#b3261e;color:#fff!important;width:100%">লগআউট করুন</button></p>
+</div></div>
+<footer><b>LekhaPora — লেখাপড়া</b><br>লিখুন, পড়ুন, এগিয়ে যান। (Write. Read. Grow.)<br>SBD অ্যাপের সঙ্গে যুক্ত ই-বুক প্ল্যাটফর্ম</footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="auth.js"></script>
+<script>
+let uid=null;
+(async()=>{
+ const {data:{session}}=await sb.auth.getSession();
+ if(!session){location.href='login.html';return;}
+ uid=session.user.id;
+ const p=await getProfile(uid);
+ document.getElementById('edit').style.display='block';
+ if(p){ document.getElementById('name').value=p.name||'';
+   document.getElementById('role').value=p.role||'reader';
+   document.getElementById('who').innerHTML='<b>'+(p.name||'ব্যবহারকারী')+'</b> — '+(ROLE_BN[p.role]||p.role)+'<br>'+session.user.email;
+ } else {
+   document.getElementById('who').innerHTML='<b>স্বাগতম!</b><br>'+session.user.email;
+   setMsg('msg','আপনার নাম লিখে পাঠক/লেখক বেছে সংরক্ষণ করুন — তাহলেই LekhaPora প্রোফাইল তৈরি হবে।',true);
+ }
+})();
+document.getElementById('save').addEventListener('click', async ()=>{
+ const name=document.getElementById('name').value.trim(), role=document.getElementById('role').value;
+ if(!name){setMsg('msg','আপনার নাম লিখুন।');return;}
+ const {error}=await sb.from('lekhapora_profiles').upsert({id:uid,name,role,updated_at:new Date().toISOString()});
+ if(error){setMsg('msg',bnError(error));return;}
+ setMsg('msg','সংরক্ষণ হয়েছে! আপনি এখন '+(ROLE_BN[role]||role)+'।',true);
+ document.getElementById('who').innerHTML='<b>'+name+'</b> — '+(ROLE_BN[role]||role);
+});
+document.getElementById('logout').addEventListener('click', async ()=>{
+ await sb.auth.signOut(); location.href='index.html';
+});
+</script></body></html>
